@@ -3,284 +3,411 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PII Masker RODO — Lokalne maskowanie danych przed LLM</title>
+<title>Anonimizator PII (offline)</title>
 <style>
+  :root {
+    --bg: #f5f5f4;
+    --surface: #ffffff;
+    --ink: #18181b;
+    --muted: #71717a;
+    --line: #e4e4e7;
+    --line-strong: #d4d4d8;
+    --accent: #18181b;
+    --accent-hover: #27272a;
+    --subtle-bg: #fafaf9;
+    --danger: #b91c1c;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    background: #f8fafc;
-    color: #0f172a;
-    line-height: 1.45;
-    padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 24px 20px 36px;
   }
-  .container {
-    max-width: 1180px;
+
+  .app {
+    max-width: 1120px;
     margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
   }
-  header {
+
+  .topbar {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
-    border-bottom: 2px solid #0f172a;
-    padding-bottom: 12px;
-    margin-bottom: 18px;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
     gap: 16px;
     flex-wrap: wrap;
   }
-  h1 {
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -0.3px;
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
   }
-  .subtitle {
-    font-size: 13px;
-    color: #475569;
-    margin-top: 2px;
-  }
-  .offline-tag {
-    font-size: 12px;
+
+  .brand h1 {
+    font-size: 16px;
     font-weight: 700;
-    color: #065f46;
-    background: #d1fae5;
-    border: 1px solid #6ee7b7;
-    padding: 5px 10px;
-    border-radius: 3px;
+    letter-spacing: -0.2px;
   }
-  .controls {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    padding: 14px 16px;
-    margin-bottom: 16px;
+
+  .brand span {
+    font-size: 12.5px;
+    color: var(--muted);
   }
-  .checks {
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg);
+    padding: 3px;
+    border: 1px solid var(--line);
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+  }
+
+  .toolbar {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+    background: var(--subtle-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 18px;
-    margin-bottom: 12px;
-    font-size: 13px;
+    gap: 8px 18px;
+    font-size: 12.5px;
+    color: #3f3f46;
   }
-  .checks label {
+
+  .filters label {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     cursor: pointer;
     user-select: none;
   }
-  .custom-row {
+
+  .filters input[type="checkbox"] {
+    accent-color: var(--ink);
+    width: 14px;
+    height: 14px;
+  }
+
+  .custom-input-row {
     display: flex;
-    gap: 10px;
     align-items: center;
+    gap: 10px;
     flex-wrap: wrap;
   }
-  .custom-row label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #334155;
+
+  .custom-input-row label {
+    font-size: 12.5px;
+    color: var(--muted);
+    white-space: nowrap;
   }
-  .custom-row input {
+
+  .custom-input-row input {
     flex: 1;
-    min-width: 260px;
-    padding: 7px 10px;
-    border: 1px solid #cbd5e1;
+    min-width: 240px;
+    padding: 6px 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
     font-size: 13px;
+    color: var(--ink);
     font-family: inherit;
   }
-  .grid {
+
+  .custom-input-row input:focus,
+  textarea:focus {
+    outline: 1.5px solid var(--ink);
+    outline-offset: -1px;
+  }
+
+  .workspace {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-bottom: 16px;
+    min-height: 430px;
   }
-  @media (max-width: 860px) {
-    .grid { grid-template-columns: 1fr; }
+
+  @media (max-width: 820px) {
+    .workspace { grid-template-columns: 1fr; }
   }
-  .panel {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    padding: 14px;
+
+  .pane {
     display: flex;
     flex-direction: column;
+    padding: 16px 20px;
   }
-  .panel-head {
+
+  .pane + .pane {
+    border-left: 1px solid var(--line);
+    background: var(--subtle-bg);
+  }
+
+  @media (max-width: 820px) {
+    .pane + .pane { border-left: none; border-top: 1px solid var(--line); }
+  }
+
+  .pane-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
-    gap: 8px;
+    margin-bottom: 10px;
+    min-height: 24px;
   }
-  .panel-title {
-    font-size: 13px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    color: #0f172a;
+
+  .pane-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
   }
+
+  .link-btn {
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 0;
+  }
+
+  .link-btn:hover { color: var(--ink); }
+
   textarea {
+    flex: 1;
     width: 100%;
-    min-height: 220px;
-    padding: 10px;
-    border: 1px solid #cbd5e1;
-    font-family: Consolas, "Courier New", monospace;
+    min-height: 310px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 12px 14px;
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
     font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink);
     resize: vertical;
-    color: #0f172a;
-    background: #ffffff;
   }
+
   textarea[readonly] {
-    background: #f8fafc;
+    background: var(--surface);
   }
-  .actions {
+
+  .pane-foot {
     display: flex;
-    gap: 8px;
-    margin-top: 10px;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    gap: 10px;
     flex-wrap: wrap;
   }
-  button {
-    padding: 8px 14px;
+
+  .btn-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #ffffff;
     font-size: 13px;
     font-weight: 600;
-    border: 1px solid #0f172a;
-    background: #0f172a;
-    color: #ffffff;
+    padding: 7px 14px;
     cursor: pointer;
+    font-family: inherit;
   }
-  button:hover { background: #1e293b; }
-  button.secondary {
-    background: #ffffff;
-    color: #0f172a;
-    border-color: #94a3b8;
+
+  .btn:hover { background: var(--accent-hover); }
+
+  .btn-ghost {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
   }
-  button.secondary:hover { background: #f1f5f9; }
-  button.danger {
-    background: #ffffff;
-    color: #991b1b;
-    border-color: #fca5a5;
+
+  .btn-ghost:hover { background: var(--bg); }
+
+  .btn-clear {
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--danger);
   }
-  button.danger:hover { background: #fef2f2; }
-  .stats {
+
+  .btn-clear:hover { background: #fef2f2; border-color: #fecaca; }
+
+  .meta {
     font-size: 12px;
-    color: #475569;
+    color: var(--muted);
+    font-family: "Cascadia Code", Consolas, monospace;
+  }
+
+  .drawer {
+    border-top: 1px solid var(--line);
+    padding: 12px 20px;
+    background: var(--surface);
+  }
+
+  .drawer summary {
+    font-size: 12.5px;
     font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
   }
-  .map-box {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    padding: 14px;
-    margin-bottom: 16px;
-  }
+
+  .drawer summary:hover { color: var(--ink); }
+
   table {
     width: 100%;
     border-collapse: collapse;
+    margin-top: 10px;
     font-size: 12.5px;
-    margin-top: 8px;
   }
+
   th, td {
     text-align: left;
     padding: 6px 8px;
-    border-bottom: 1px solid #e2e8f0;
-    font-family: Consolas, "Courier New", monospace;
+    border-bottom: 1px solid var(--line);
+    font-family: "Cascadia Code", Consolas, monospace;
   }
+
   th {
-    background: #f1f5f9;
     font-family: inherit;
-    font-weight: 700;
-    color: #334155;
-  }
-  .toast {
-    font-size: 12px;
-    color: #065f46;
     font-weight: 600;
+    color: var(--muted);
+    font-size: 12px;
   }
+
+  .hidden { display: none; }
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <div>
-      <h1>PII Masker RODO</h1>
-      <div class="subtitle">Lokalne maskowanie danych wrażliwych przed wysłaniem do ChatGPT / Claude / Gemini + bezpieczne odtwarzanie odpowiedzi</div>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>Anonimizator PII</h1>
+      <span>działa lokalnie w przeglądarce, bez wysyłania danych do sieci</span>
     </div>
-    <div class="offline-tag">100% OFFLINE (dane nie opuszczają przeglądarki)</div>
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabMaskBtn">Maskowanie (przed AI)</button>
+      <button type="button" class="tab-btn" id="tabUnmaskBtn">Przywracanie (po AI)</button>
+    </nav>
   </header>
 
-  <section class="controls">
-    <div class="checks">
+  <section class="toolbar" id="toolbarMask">
+    <div class="filters">
       <label><input type="checkbox" id="optEmail" checked> E-mail</label>
-      <label><input type="checkbox" id="optPhone" checked> Telefon (PL)</label>
-      <label><input type="checkbox" id="optPesel" checked> PESEL (z walidacją sumy)</label>
-      <label><input type="checkbox" id="optNip" checked> NIP (z walidacją sumy)</label>
-      <label><input type="checkbox" id="optIban" checked> Konto IBAN / NRB</label>
-      <label><input type="checkbox" id="optCard" checked> Karta płatnicza (Luhn)</label>
-      <label><input type="checkbox" id="optAddress" checked> Adres (ul./al./kod pocztowy)</label>
+      <label><input type="checkbox" id="optPhone" checked> Telefon</label>
+      <label><input type="checkbox" id="optPesel" checked> PESEL (suma kontrolna)</label>
+      <label><input type="checkbox" id="optNip" checked> NIP (suma kontrolna)</label>
+      <label><input type="checkbox" id="optIban" checked> Konto IBAN</label>
+      <label><input type="checkbox" id="optCard" checked> Karta (Luhn)</label>
+      <label><input type="checkbox" id="optAddress" checked> Adres i kod</label>
     </div>
-    <div class="custom-row">
-      <label for="customTerms">Dodatkowe frazy do ukrycia (po przecinku, np. imię, nazwisko, nazwa klienta):</label>
-      <input type="text" id="customTerms" placeholder="np. Jan Kowalski, Firma XYZ, nr zamówienia 98765">
-    </div>
-  </section>
-
-  <section class="grid">
-    <div class="panel">
-      <div class="panel-head">
-        <span class="panel-title">1. Tekst oryginalny (np. mail klienta)</span>
-        <button type="button" class="secondary" id="btnSample">Wstaw przykład</button>
-      </div>
-      <textarea id="inputText" placeholder="Wklej tutaj treść maila, umowy lub zgłoszenia..."></textarea>
-      <div class="actions">
-        <button type="button" id="btnMask">Maskuj dane (RODO)</button>
-        <button type="button" class="danger" id="btnClear">Wyczyść wszystko z pamięci</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-head">
-        <span class="panel-title">2. Tekst bezpieczny dla LLM</span>
-        <span class="stats" id="maskStats">Zamaskowano: 0</span>
-      </div>
-      <textarea id="maskedOutput" readonly placeholder="Tutaj pojawi się oczyszczony tekst gotowy do wklejenia do AI..."></textarea>
-      <div class="actions">
-        <button type="button" id="btnCopyMasked">Kopiuj tekst dla LLM</button>
-        <span class="toast" id="copyToast"></span>
-      </div>
+    <div class="custom-input-row">
+      <label for="customTerms">Własne frazy (po przecinku):</label>
+      <input type="text" id="customTerms" placeholder="np. Jan Kowalski, nazwa klienta">
     </div>
   </section>
 
-  <section class="grid">
-    <div class="panel">
-      <div class="panel-head">
-        <span class="panel-title">3. Odpowiedź z LLM (z tokenami typu [EMAIL_1])</span>
+  <!-- VIEW 1: MASK -->
+  <main class="workspace" id="viewMask">
+    <div class="pane">
+      <div class="pane-head">
+        <span class="pane-label">Tekst wejściowy</span>
+        <button type="button" class="link-btn" id="btnSample">Wstaw przykładowy mail</button>
       </div>
-      <textarea id="llmReplyInput" style="min-height:150px" placeholder="Wklej tutaj szkic odpowiedzi wygenerowany przez ChatGPT / Claude / Gemini..."></textarea>
-      <div class="actions">
-        <button type="button" id="btnUnmask">Przywróć oryginalne dane</button>
+      <textarea id="inputText" placeholder="Wklej treść wiadomości, umowy lub notatki..."></textarea>
+      <div class="pane-foot">
+        <div class="btn-group">
+          <button type="button" class="btn" id="btnMask">Maskuj dane</button>
+          <button type="button" class="btn btn-clear" id="btnClear">Wyczyść pamięć</button>
+        </div>
+        <span class="meta" id="charCount">0 znaków</span>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <span class="panel-title">4. Gotowa odpowiedź po odtworzeniu danych</span>
+    <div class="pane">
+      <div class="pane-head">
+        <span class="pane-label">Tekst gotowy dla modelu AI</span>
+        <span class="meta" id="maskStats">0 zamian</span>
       </div>
-      <textarea id="unmaskedOutput" style="min-height:150px" readonly placeholder="Tutaj pojawi się finalna odpowiedź gotowa do wysyłki..."></textarea>
-      <div class="actions">
-        <button type="button" id="btnCopyFinal">Kopiuj gotową odpowiedź</button>
-        <span class="toast" id="copyFinalToast"></span>
+      <textarea id="maskedOutput" readonly placeholder="Tutaj pojawi się zanonimizowany tekst..."></textarea>
+      <div class="pane-foot">
+        <div class="btn-group">
+          <button type="button" class="btn btn-ghost" id="btnCopyMasked">Kopiuj wynik</button>
+          <span class="meta" id="copyToast"></span>
+        </div>
       </div>
     </div>
-  </section>
+  </main>
 
-  <section class="map-box">
-    <div class="panel-head">
-      <span class="panel-title">Lokalna tabela mapowania (tylko w pamięci RAM, znika po zamknięciu karty)</span>
+  <!-- VIEW 2: UNMASK -->
+  <main class="workspace hidden" id="viewUnmask">
+    <div class="pane">
+      <div class="pane-head">
+        <span class="pane-label">Odpowiedź z AI (ze znacznikami typu [EMAIL_1])</span>
+      </div>
+      <textarea id="llmReplyInput" placeholder="Wklej tutaj szkic odpowiedzi zwrócony przez model AI..."></textarea>
+      <div class="pane-foot">
+        <button type="button" class="btn" id="btnUnmask">Przywróć prawdziwe dane</button>
+      </div>
     </div>
+
+    <div class="pane">
+      <div class="pane-head">
+        <span class="pane-label">Gotowa odpowiedź do wysyłki</span>
+      </div>
+      <textarea id="unmaskedOutput" readonly placeholder="Tutaj pojawią się przywrócone dane..."></textarea>
+      <div class="pane-foot">
+        <div class="btn-group">
+          <button type="button" class="btn btn-ghost" id="btnCopyFinal">Kopiuj odpowiedź</button>
+          <span class="meta" id="copyFinalToast"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <details class="drawer" id="mapDrawer">
+    <summary id="drawerSummary">Mapa zamian w pamięci RAM (0 pozycji), znika po zamknięciu karty</summary>
     <table id="mapTable">
       <thead>
-        <tr><th style="width:200px">Token (wysyłany do LLM)</th><th>Oryginalna wartość (zostaje lokalnie)</th></tr>
+        <tr><th style="width:180px">Znacznik</th><th>Oryginalna wartość (tylko lokalnie)</th></tr>
       </thead>
       <tbody>
-        <tr><td colspan="2" style="color:#64748b">Brak zamaskowanych danych.</td></tr>
+        <tr><td colspan="2" style="color:#71717a">Brak zamaskowanych danych.</td></tr>
       </tbody>
     </table>
-  </section>
+  </details>
 </div>
 
 <script>
@@ -389,8 +516,10 @@
   function renderMap(map) {
     const tbody = document.querySelector("#mapTable tbody");
     const entries = Object.entries(map);
+    document.getElementById("drawerSummary").textContent =
+      "Mapa zamian w pamięci RAM (" + entries.length + " pozycji), znika po zamknięciu karty";
     if (!entries.length) {
-      tbody.innerHTML = '<tr><td colspan="2" style="color:#64748b">Brak zamaskowanych danych.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="2" style="color:#71717a">Brak zamaskowanych danych.</td></tr>';
       return;
     }
     tbody.innerHTML = "";
@@ -406,11 +535,27 @@
     }
   }
 
+  function switchTab(mode) {
+    const isMask = mode === "mask";
+    document.getElementById("tabMaskBtn").classList.toggle("active", isMask);
+    document.getElementById("tabUnmaskBtn").classList.toggle("active", !isMask);
+    document.getElementById("viewMask").classList.toggle("hidden", !isMask);
+    document.getElementById("toolbarMask").classList.toggle("hidden", !isMask);
+    document.getElementById("viewUnmask").classList.toggle("hidden", isMask);
+  }
+
+  document.getElementById("tabMaskBtn").addEventListener("click", () => switchTab("mask"));
+  document.getElementById("tabUnmaskBtn").addEventListener("click", () => switchTab("unmask"));
+
+  document.getElementById("inputText").addEventListener("input", e => {
+    document.getElementById("charCount").textContent = e.target.value.length + " znaków";
+  });
+
   document.getElementById("btnMask").addEventListener("click", () => {
     const res = maskPii(document.getElementById("inputText").value);
     currentTokenMap = res.tokenMap;
     document.getElementById("maskedOutput").value = res.maskedText;
-    document.getElementById("maskStats").textContent = "Zamaskowano: " + Object.keys(currentTokenMap).length;
+    document.getElementById("maskStats").textContent = Object.keys(currentTokenMap).length + " zamian";
     renderMap(currentTokenMap);
   });
 
@@ -428,8 +573,8 @@
     if (!v) return;
     await navigator.clipboard.writeText(v);
     const t = document.getElementById("copyToast");
-    t.textContent = "Skopiowano do schowka";
-    setTimeout(() => t.textContent = "", 2000);
+    t.textContent = "Skopiowano";
+    setTimeout(() => t.textContent = "", 1800);
   });
 
   document.getElementById("btnCopyFinal").addEventListener("click", async () => {
@@ -437,8 +582,8 @@
     if (!v) return;
     await navigator.clipboard.writeText(v);
     const t = document.getElementById("copyFinalToast");
-    t.textContent = "Skopiowano do schowka";
-    setTimeout(() => t.textContent = "", 2000);
+    t.textContent = "Skopiowano";
+    setTimeout(() => t.textContent = "", 1800);
   });
 
   document.getElementById("btnClear").addEventListener("click", () => {
@@ -446,18 +591,21 @@
     ["inputText", "maskedOutput", "llmReplyInput", "unmaskedOutput", "customTerms"].forEach(id => {
       document.getElementById(id).value = "";
     });
-    document.getElementById("maskStats").textContent = "Zamaskowano: 0";
+    document.getElementById("charCount").textContent = "0 znaków";
+    document.getElementById("maskStats").textContent = "0 zamian";
     renderMap({});
   });
 
   document.getElementById("btnSample").addEventListener("click", () => {
     document.getElementById("customTerms").value = "Jan Kowalski";
-    document.getElementById("inputText").value =
+    const sample =
       "Dzień dobry,\n\nNazywam się Jan Kowalski, mój mail to jan.kowalski@example.pl, telefon +48 603 123 456.\n" +
       "Proszę o korektę faktury dla NIP 526-000-12-46. Mój PESEL to 44051401359.\n" +
       "Adres dostawy: ul. Świętojańska 12/4, 81-368 Gdynia.\n" +
       "Zwrot proszę na konto PL 61 1090 1014 0000 0712 1981 2874.\n" +
-      "Numer seryjny produktu (nie powinien zostać zamaskowany): 12345678901.";
+      "Numer seryjny produktu: 12345678901.";
+    document.getElementById("inputText").value = sample;
+    document.getElementById("charCount").textContent = sample.length + " znaków";
   });
 </script>
 </body>
