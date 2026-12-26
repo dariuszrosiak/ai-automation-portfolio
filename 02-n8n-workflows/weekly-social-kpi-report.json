@@ -1,0 +1,134 @@
+{
+  "name": "ExampleBrand Weekly Meta KPI Report (Schedule -> Graph API -> KPI -> Gemini)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [1],
+              "triggerAtHour": 8,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "2b3c4d5e-0001-4000-8000-000000000001",
+      "name": "1. Harmonogram (Poniedziałek 08:30)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.META_IG_BUSINESS_ID || 'YOUR_IG_BUSINESS_ID' }}/insights",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "metric", "value": "reach" },
+            { "name": "period", "value": "day" },
+            { "name": "since", "value": "={{ Math.floor((Date.now() - 7 * 86400000) / 1000) }}" },
+            { "name": "until", "value": "={{ Math.floor(Date.now() / 1000) }}" },
+            { "name": "access_token", "value": "={{ $env.META_IG_ACCESS_TOKEN || 'YOUR_META_ACCESS_TOKEN' }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2b3c4d5e-0002-4000-8000-000000000002",
+      "name": "2. Meta API: Instagram (7 dni)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [430, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.META_FB_PAGE_ID || 'YOUR_FB_PAGE_ID' }}/insights",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "metric", "value": "page_media_view,page_post_engagements,page_daily_follows_unique,page_daily_unfollows_unique" },
+            { "name": "period", "value": "day" },
+            { "name": "since", "value": "={{ Math.floor((Date.now() - 7 * 86400000) / 1000) }}" },
+            { "name": "until", "value": "={{ Math.floor(Date.now() / 1000) }}" },
+            { "name": "access_token", "value": "={{ $env.META_FB_ACCESS_TOKEN || 'YOUR_META_ACCESS_TOKEN' }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2b3c4d5e-0003-4000-8000-000000000003",
+      "name": "3. Meta API: Facebook (7 dni)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const igRes = $('2. Meta API: Instagram (7 dni)').first().json || {};\nconst fbRes = $input.first().json || {};\n\nconst igValues = igRes.data?.[0]?.values || [];\nlet igReachTotal = 0;\nlet bestIgDay = { date: '-', value: 0 };\n\nfor (const v of igValues) {\n  const val = Number(v.value || 0);\n  igReachTotal += val;\n  if (val > bestIgDay.value) {\n    bestIgDay = { date: (v.end_time || '').slice(0, 10), value: val };\n  }\n}\n\nlet fbViews = 0, fbEngagements = 0, fbFollows = 0, fbUnfollows = 0;\nfor (const item of (fbRes.data || [])) {\n  const sum = (item.values || []).reduce((acc, v) => acc + Number(v.value || 0), 0);\n  if (item.name === 'page_media_view') fbViews = sum;\n  if (item.name === 'page_post_engagements') fbEngagements = sum;\n  if (item.name === 'page_daily_follows_unique') fbFollows = sum;\n  if (item.name === 'page_daily_unfollows_unique') fbUnfollows = sum;\n}\n\nconst fbNetFollowers = fbFollows - fbUnfollows;\nconst fbErPct = fbViews > 0 ? Number(((fbEngagements / fbViews) * 100).toFixed(2)) : 0;\nconst dates = igValues.map(v => (v.end_time || '').slice(0, 10)).filter(Boolean);\nconst okres = dates.length ? `${dates[0]} - ${dates[dates.length - 1]}` : new Date().toISOString().slice(0, 10);\n\nreturn [{\n  json: {\n    okres,\n    ig_zasieg_7d: igReachTotal,\n    ig_srednia_dzienna: igValues.length ? Math.round(igReachTotal / igValues.length) : 0,\n    ig_najlepszy_dzien: `${bestIgDay.date} (${bestIgDay.value})`,\n    fb_wyswietlenia_7d: fbViews,\n    fb_zaangazowanie_7d: fbEngagements,\n    fb_er_procent: fbErPct,\n    fb_nowi_fani_netto: fbNetFollowers\n  }\n}];"
+      },
+      "id": "2b3c4d5e-0004-4000-8000-000000000004",
+      "name": "4. Code: Policz KPI (7 dni)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [930, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "key", "value": "={{ $env.GEMINI_API_KEY || 'YOUR_GEMINI_API_KEY' }}" }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Content-Type", "value": "application/json" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Jesteś analitykiem social media. Na podstawie WYŁĄCZNIE poniższych, policzonych danych z ostatnich 7 dni przygotuj zwięzły raport zarządczy po polsku. Nie wymyślaj żadnych liczb spoza danych. Zwróć WYŁĄCZNIE poprawny JSON o polach:\\n- ocena_tygodnia: 1 konkretne zdanie podsumowujące tydzień\\n- wnioski: 3 krótkie wnioski oddzielone średnikiem\\n- rekomendacja: 1 konkretne działanie na kolejny tydzień\\n\\nDane KPI ({{ $json.okres }}):\\n- Instagram zasięg 7 dni: {{ $json.ig_zasieg_7d }} (średnio {{ $json.ig_srednia_dzienna }}/dzień, najlepszy dzień: {{ $json.ig_najlepszy_dzien }})\\n- Facebook wyświetlenia 7 dni: {{ $json.fb_wyswietlenia_7d }}\\n- Facebook zaangażowanie 7 dni: {{ $json.fb_zaangazowanie_7d }} (ER: {{ $json.fb_er_procent }}%)\\n- Facebook nowi obserwujący netto: {{ $json.fb_nowi_fani_netto }}\"\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"responseMimeType\": \"application/json\"\n  }\n}",
+        "options": {}
+      },
+      "id": "2b3c4d5e-0005-4000-8000-000000000005",
+      "name": "5. Gemini API: Wnioski AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1180, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const kpi = $('4. Code: Policz KPI (7 dni)').first().json || {};\nconst rawText = $input.first().json?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\n\nlet ai;\ntry {\n  ai = JSON.parse(rawText);\n} catch (err) {\n  ai = { ocena_tygodnia: 'Błąd parsowania JSON z AI - sprawdź surowe dane.', wnioski: '', rekomendacja: '' };\n}\n\nreturn [{\n  json: {\n    okres: kpi.okres,\n    ig_zasieg_7d: kpi.ig_zasieg_7d,\n    ig_najlepszy_dzien: kpi.ig_najlepszy_dzien,\n    fb_wyswietlenia_7d: kpi.fb_wyswietlenia_7d,\n    fb_zaangazowanie_7d: kpi.fb_zaangazowanie_7d,\n    fb_er_procent: kpi.fb_er_procent,\n    fb_nowi_fani_netto: kpi.fb_nowi_fani_netto,\n    ocena_tygodnia: ai.ocena_tygodnia || '',\n    wnioski: Array.isArray(ai.wnioski) ? ai.wnioski.join('; ') : (ai.wnioski || ''),\n    rekomendacja: ai.rekomendacja || ''\n  }\n}];"
+      },
+      "id": "2b3c4d5e-0006-4000-8000-000000000006",
+      "name": "6. Gotowy Raport (Do Zapisu)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1430, 300]
+    }
+  ],
+  "connections": {
+    "1. Harmonogram (Poniedziałek 08:30)": {
+      "main": [[{ "node": "2. Meta API: Instagram (7 dni)", "type": "main", "index": 0 }]]
+    },
+    "2. Meta API: Instagram (7 dni)": {
+      "main": [[{ "node": "3. Meta API: Facebook (7 dni)", "type": "main", "index": 0 }]]
+    },
+    "3. Meta API: Facebook (7 dni)": {
+      "main": [[{ "node": "4. Code: Policz KPI (7 dni)", "type": "main", "index": 0 }]]
+    },
+    "4. Code: Policz KPI (7 dni)": {
+      "main": [[{ "node": "5. Gemini API: Wnioski AI", "type": "main", "index": 0 }]]
+    },
+    "5. Gemini API: Wnioski AI": {
+      "main": [[{ "node": "6. Gotowy Raport (Do Zapisu)", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": { "instanceId": "local-portfolio-demo" },
+  "tags": []
+}

@@ -1,0 +1,136 @@
+{
+  "name": "ExampleBrand Aftersales Triage (Webhook -> Gemini JSON -> Switch)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "support-triage",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "1a2b3c4d-0001-4000-8000-000000000001",
+      "name": "1. Webhook (Nowe zgłoszenie)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "support-triage-demo"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "={{ $env.GEMINI_API_KEY || 'YOUR_GEMINI_API_KEY' }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Jesteś asystentem działu Aftersales i Sales firmy ExampleBrand. Przeanalizuj wiadomość klienta i zwróć WYŁĄCZNIE poprawny JSON o polach:\\n- category: jedna z wartości: 'Gwarancja', 'Czesci_zamienne', 'Zakup_produktu', 'Inne'\\n- language: 'PL' lub 'EN'\\n- missing_info: lista brakujących danych potrzebnych do pomocy (np. ['rocznik', 'wariant', 'zdjecie'] albo pusta lista [])\\n- priority: 'wysoki' (gwarancja/awaria), 'sredni' (czesci), 'niski' (pytanie ogolne)\\n- draft_reply: krótki, naturalny, ludzki szkic odpowiedzi (1-2 zdania, bez AI-owych klisz typu 'Dziękujemy za kontakt'). Zasady: zakup kieruj do https://example.com/dealers ; części zamienne przez support@example.com ; jeśli brakuje danych do diagnozy, poproś krótko o rok, wariant i zdjęcie.\\n\\nWiadomość klienta:\\nImię: {{ $json.body.name || 'Klient' }}\\nEmail: {{ $json.body.email || 'brak' }}\\nTreść: {{ $json.body.message }}\"\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"responseMimeType\": \"application/json\"\n  }\n}",
+        "options": {}
+      },
+      "id": "1a2b3c4d-0002-4000-8000-000000000002",
+      "name": "2. Gemini API (Analiza + JSON)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const webhookData = $('1. Webhook (Nowe zgłoszenie)').first().json.body || {};\nconst rawText = $input.first().json?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\n\nlet parsed;\ntry {\n  parsed = JSON.parse(rawText);\n} catch (err) {\n  parsed = {\n    category: 'Inne',\n    language: 'PL',\n    missing_info: ['blad_parsowania_json'],\n    priority: 'sredni',\n    draft_reply: 'Wymaga ręcznej weryfikacji przez pracownika.'\n  };\n}\n\nreturn [\n  {\n    json: {\n      timestamp: new Date().toISOString(),\n      sender_name: webhookData.name || 'Klient',\n      sender_email: webhookData.email || 'brak',\n      original_message: webhookData.message || '',\n      category: parsed.category || 'Inne',\n      language: parsed.language || 'PL',\n      missing_info: Array.isArray(parsed.missing_info) ? parsed.missing_info.join(', ') : '',\n      priority: parsed.priority || 'sredni',\n      draft_reply: parsed.draft_reply || '',\n      status: 'DO_AKCEPTACJI_CZLOWIEKA'\n    }\n  }\n];"
+      },
+      "id": "1a2b3c4d-0003-4000-8000-000000000003",
+      "name": "3. Parser JSON + Walidacja",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Gwarancja",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Gwarancja"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Czesci_zamienne",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Czesci_zamienne"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Zakup_produktu",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Zakup_produktu"
+            }
+          ]
+        },
+        "options": { "fallbackOutput": "extra" }
+      },
+      "id": "1a2b3c4d-0004-4000-8000-000000000004",
+      "name": "4. Switch (Routing działowy)",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [980, 300]
+    }
+  ],
+  "connections": {
+    "1. Webhook (Nowe zgłoszenie)": {
+      "main": [[{ "node": "2. Gemini API (Analiza + JSON)", "type": "main", "index": 0 }]]
+    },
+    "2. Gemini API (Analiza + JSON)": {
+      "main": [[{ "node": "3. Parser JSON + Walidacja", "type": "main", "index": 0 }]]
+    },
+    "3. Parser JSON + Walidacja": {
+      "main": [[{ "node": "4. Switch (Routing działowy)", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": { "instanceId": "local-portfolio-demo" },
+  "tags": []
+}
