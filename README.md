@@ -13,6 +13,7 @@ Wszystkie przykłady w tym repozytorium zostały **zanonimizowane** (bez danych 
 | 02 | **[n8n Workflows (Triage & KPI)](./02-n8n-workflows/)** | Prototypy lokalne | `n8n`, Gemini API (Structured JSON), Meta Graph API, RODO | Klasyfikacja zgłoszeń + szkice odpowiedzi z ludzką akceptacją (odizolowane od poczty ze względu na RODO) oraz cotygodniowy raport KPI |
 | 03 | **[Power Automate & MS Teams Approvals Bridge](./03-power-automate-approvals-bridge/)** | Produkcyjny | Node.js, JSON Queue, Power Automate, SharePoint, MS Teams | Automatyczne tworzenie pozycji na liście SharePoint i uruchamianie obiegu akceptacji w MS Teams + normalizacja strefy czasowej |
 | 04 | **[Ops Automation & Reliability](./04-ops-automation-and-reliability/)** | Produkcyjny | PowerShell, `SHA256`, `tar`, CRON, Google Sheets, Python, FFmpeg | Niezawodne backupy z weryfikacją integralności, nocna synchronizacja Google Sheets -> WWW/OSM, deterministyczna obróbka mediów |
+| 05 | **[PII Anonymizer RODO (Offline)](./05-pii-anonymizer-rodo/)** | Narzędzie lokalne | JavaScript / Node.js, HTML Offline, walidacja PESEL/NIP/Luhn | Lokalne maskowanie danych wrażliwych przed wysłaniem do LLM + odwracalne odtwarzanie odpowiedzi (100% offline, bez chmury) |
 
 ---
 
