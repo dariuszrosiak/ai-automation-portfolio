@@ -3,387 +3,324 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Anonimizator PII (Bordo / Granat, 100% offline)</title>
+<title>Anonimizator PII</title>
 <style>
   :root {
-    --navy-950: #081020;
-    --navy-900: #0D1B36;
-    --navy-800: #15284D;
-    --navy-700: #213B6B;
-    --navy-text-muted: #9CB0D1;
-    --navy-text-dim: #778EB5;
-    --navy-tint: #EEF2FA;
-    --navy-border-soft: #D6DFEE;
-
-    --burg-700: #66152B;
-    --burg-600: #7E1B36;
-    --burg-500: #992544;
-    --burg-tint: #FBF0F3;
-    --burg-border: #E8BDC9;
-
-    --paper: #FFFFFF;
-    --canvas: #F3F5FA;
-    --ink: #0F172A;
-    --ink-secondary: #43506B;
-    --border: #D9E0EC;
+    --bg: #F5F5F7;
+    --surface: #FFFFFF;
+    --ink: #1D1D1F;
+    --ink-2: #6E6E73;
+    --ink-3: #86868B;
+    --line: rgba(0, 0, 0, 0.08);
+    --line-strong: rgba(0, 0, 0, 0.14);
+    --blue: #0071E3;
+    --blue-hover: #0077ED;
+    --blue-soft: #EBF3FE;
+    --blue-ink: #0058B0;
+    --green-soft: #EAF8EE;
+    --green-ink: #136F2D;
+    --seg-bg: #E8E8ED;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   ::selection {
-    background: #F4CED8;
-    color: var(--navy-950);
+    background: rgba(0, 113, 227, 0.18);
+    color: var(--ink);
   }
 
   body {
-    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-    background: var(--navy-950);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
     color: var(--ink);
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.47;
     min-height: 100vh;
-    padding: 18px;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  .shell {
-    max-width: 1220px;
-    min-height: calc(100vh - 36px);
+  /* Frosted Apple Nav Bar */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-inner {
+    max-width: 1040px;
     margin: 0 auto;
-    display: grid;
-    grid-template-columns: 268px 1fr;
-    background: var(--paper);
-    border: 1px solid var(--navy-700);
-    box-shadow: 0 22px 48px rgba(4, 9, 20, 0.45);
-  }
-
-  @media (max-width: 880px) {
-    body { padding: 0; }
-    .shell { grid-template-columns: 1fr; min-height: 100vh; border: none; }
-  }
-
-  /* ---------- LEFT NAVY CONTROL RAIL ---------- */
-  .rail {
-    background: var(--navy-900);
-    color: #F4F7FC;
-    display: flex;
-    flex-direction: column;
-    border-right: 1px solid var(--navy-700);
-  }
-
-  .rail-head {
-    padding: 20px 20px 18px;
-    border-bottom: 1px solid var(--navy-800);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .brand-mark {
-    width: 34px;
-    height: 34px;
-    background: var(--burg-600);
-    border: 1px solid #B53B5B;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-  }
-
-  .brand-title {
-    font-size: 15.5px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: #FFFFFF;
-    line-height: 1.2;
-  }
-
-  .brand-sub {
-    font-size: 12px;
-    color: var(--navy-text-muted);
-    margin-top: 2px;
-  }
-
-  .rail-section {
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--navy-800);
-  }
-
-  .rail-label {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--navy-text-dim);
-    margin-bottom: 10px;
-  }
-
-  .mode-switch {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .mode-btn {
-    width: 100%;
-    text-align: left;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
-    background: transparent;
-    border: 1px solid transparent;
-    color: var(--navy-text-muted);
-    font-size: 13px;
-    font-weight: 600;
-    font-family: inherit;
-    cursor: pointer;
-    transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
-  }
-
-  .mode-btn:hover {
-    background: var(--navy-800);
-    color: #FFFFFF;
-  }
-
-  .mode-btn.active {
-    background: var(--burg-600);
-    border-color: #B53B5B;
-    color: #FFFFFF;
-  }
-
-  .mode-btn:focus-visible,
-  .btn:focus-visible,
-  .rail-input:focus-visible,
-  .link-action:focus-visible {
-    outline: 2px solid #E88AA3;
-    outline-offset: 2px;
-  }
-
-  .rule-list {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .rule-row {
+    padding: 12px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 5px 8px;
-    cursor: pointer;
-    user-select: none;
-    transition: background 140ms ease;
-  }
-
-  .rule-row:hover {
-    background: var(--navy-800);
-  }
-
-  .rule-left {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 12.8px;
-    color: #E2EAF6;
-  }
-
-  .rule-left input[type="checkbox"] {
-    accent-color: var(--burg-500);
-    width: 14px;
-    height: 14px;
-    cursor: pointer;
-  }
-
-  .rule-count {
-    font-family: "Cascadia Code", Consolas, monospace;
-    font-size: 11.5px;
-    font-variant-numeric: tabular-nums;
-    padding: 1px 7px;
-    min-width: 24px;
-    text-align: center;
-    color: var(--navy-text-dim);
-    background: var(--navy-950);
-    border: 1px solid var(--navy-800);
-  }
-
-  .rule-count.hit {
-    color: #FFFFFF;
-    background: var(--burg-600);
-    border-color: #B53B5B;
-  }
-
-  .rail-input {
-    width: 100%;
-    padding: 8px 10px;
-    background: var(--navy-950);
-    border: 1px solid var(--navy-700);
-    color: #FFFFFF;
-    font-size: 12.5px;
-    font-family: inherit;
-    caret-color: #E88AA3;
-  }
-
-  .rail-input::placeholder {
-    color: var(--navy-text-dim);
-  }
-
-  .rail-hint {
-    font-size: 11.5px;
-    color: var(--navy-text-dim);
-    margin-top: 6px;
-    line-height: 1.4;
-  }
-
-  .rail-footer {
-    margin-top: auto;
-    padding: 16px 20px;
-    background: var(--navy-950);
-    border-top: 1px solid var(--navy-800);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .offline-note {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--navy-text-muted);
-  }
-
-  .btn-wipe {
-    width: 100%;
-    padding: 8px 12px;
-    background: transparent;
-    border: 1px solid #6E2438;
-    color: #F4BAC8;
-    font-size: 12.5px;
-    font-weight: 600;
-    font-family: inherit;
-    cursor: pointer;
-    transition: background 160ms ease, color 160ms ease;
-  }
-
-  .btn-wipe:hover {
-    background: var(--burg-700);
-    color: #FFFFFF;
-  }
-
-  /* ---------- RIGHT WORKBENCH ---------- */
-  .main {
-    display: flex;
-    flex-direction: column;
-    background: var(--canvas);
-    min-width: 0;
-  }
-
-  .topbar {
-    background: var(--paper);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
+    gap: 16px;
     flex-wrap: wrap;
   }
 
-  .topbar-title {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--navy-900);
-  }
-
-  .topbar-meta {
+  .nav-brand {
     display: flex;
     align-items: center;
-    gap: 14px;
-    font-size: 12.5px;
-    color: var(--ink-secondary);
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .nav-status {
+    font-size: 12px;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  /* Apple Segmented Control */
+  .segmented {
+    display: inline-flex;
+    background: var(--seg-bg);
+    padding: 3px;
+    border-radius: 980px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 18px;
+    border-radius: 980px;
+    cursor: pointer;
+    transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .seg-btn:hover { color: var(--ink); }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 26px 24px 40px;
+  }
+
+  /* Calm Apple Hero Header */
+  .hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    color: var(--ink);
+  }
+
+  .hero p {
+    font-size: 15px;
+    color: var(--ink-2);
+    margin-top: 4px;
+    letter-spacing: -0.01em;
+  }
+
+  .hero-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--ink-2);
     font-variant-numeric: tabular-nums;
   }
 
-  .stat-chip {
-    font-family: "Cascadia Code", Consolas, monospace;
-    font-size: 12px;
+  .pill-stat {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 980px;
+    padding: 5px 14px;
     font-weight: 600;
-    padding: 3px 9px;
-    background: var(--burg-tint);
-    color: var(--burg-600);
-    border: 1px solid var(--burg-border);
+    color: var(--ink);
   }
 
-  .split {
+  /* Filter Pills Bar */
+  .controls-bar {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 14px 18px;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--line);
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 980px;
+    background: var(--bg);
+    border: 1px solid transparent;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+
+  .filter-chip input {
+    display: none;
+  }
+
+  .filter-chip.on {
+    background: var(--ink);
+    color: #FFFFFF;
+  }
+
+  .filter-chip .chip-cnt {
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 980px;
+    display: inline-grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.16);
+    color: inherit;
+  }
+
+  .filter-chip:not(.on) .chip-cnt {
+    background: rgba(0, 0, 0, 0.07);
+    color: var(--ink-2);
+  }
+
+  .filter-chip.on.has-hit .chip-cnt {
+    background: var(--blue);
+    color: #FFFFFF;
+  }
+
+  .custom-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .custom-input {
     flex: 1;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    border-radius: 11px;
+    padding: 8px 13px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    caret-color: var(--blue);
+    transition: background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .custom-input:focus {
+    outline: none;
+    background: var(--surface);
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.18);
+  }
+
+  .custom-input::placeholder { color: var(--ink-3); }
+
+  /* Two-Column Serene Editor Surfaces */
+  .grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 780px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .surface-card {
+    background: var(--surface);
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.045);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
     min-height: 410px;
   }
 
-  @media (max-width: 760px) {
-    .split { grid-template-columns: 1fr; }
-  }
-
-  .pane {
-    display: flex;
-    flex-direction: column;
-    padding: 18px 22px;
-    background: var(--paper);
-    min-width: 0;
-  }
-
-  .pane-output {
-    border-left: 1px solid var(--border);
-    background: var(--canvas);
-  }
-
-  @media (max-width: 760px) {
-    .pane-output { border-left: none; border-top: 1px solid var(--border); }
-  }
-
-  .pane-head {
+  .card-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
-    min-height: 24px;
+    margin-bottom: 12px;
+    gap: 10px;
   }
 
-  .pane-title {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--navy-900);
-    letter-spacing: 0.02em;
+  .card-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
   }
 
-  .link-action {
+  .text-btn {
     border: none;
     background: none;
-    color: var(--burg-600);
-    font-size: 12.5px;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
+    color: var(--blue);
     font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
   }
 
-  .link-action:hover { color: var(--navy-900); }
+  .text-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
 
   .editor,
-  .preview-box {
+  .preview {
     flex: 1;
     width: 100%;
-    min-height: 295px;
+    min-height: 280px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--bg);
     padding: 14px 16px;
-    border: 1px solid var(--border);
-    background: var(--paper);
-    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-family: "SF Mono", "Cascadia Code", Consolas, monospace;
     font-size: 13px;
     line-height: 1.65;
     color: var(--ink);
-    caret-color: var(--burg-600);
+    caret-color: var(--blue);
+    transition: background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
 
   .editor {
@@ -391,50 +328,54 @@
   }
 
   .editor:focus {
-    outline: 2px solid var(--navy-800);
-    outline-offset: -1px;
+    outline: none;
+    background: var(--surface);
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.16);
   }
 
-  .preview-box {
+  .preview {
+    background: #FAFAFC;
     white-space: pre-wrap;
     word-break: break-word;
     overflow-y: auto;
   }
 
   .preview-empty {
-    color: #8291AB;
-    font-family: "Segoe UI", system-ui, sans-serif;
-    font-size: 13px;
+    color: var(--ink-3);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13.5px;
+    line-height: 1.55;
   }
 
   .tok-masked {
     display: inline;
-    padding: 1px 5px;
-    background: var(--burg-tint);
-    color: var(--burg-600);
-    border: 1px solid var(--burg-border);
-    font-weight: 700;
-    font-size: 12.2px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--blue-soft);
+    color: var(--blue-ink);
+    font-weight: 600;
+    font-size: 12.3px;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
 
   .tok-restored {
     display: inline;
-    padding: 1px 5px;
-    background: var(--navy-tint);
-    color: var(--navy-900);
-    border: 1px solid var(--navy-border-soft);
-    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--green-soft);
+    color: var(--green-ink);
+    font-weight: 600;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
 
-  .pane-foot {
+  .card-foot {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 12px;
+    margin-top: 14px;
     gap: 10px;
     flex-wrap: wrap;
   }
@@ -445,61 +386,72 @@
     gap: 8px;
   }
 
-  .btn {
-    padding: 8px 16px;
-    font-size: 13px;
-    font-weight: 600;
+  .btn-primary {
+    border: none;
+    background: var(--blue);
+    color: #FFFFFF;
     font-family: inherit;
-    border: 1px solid transparent;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 9px 20px;
+    border-radius: 980px;
     cursor: pointer;
-    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+    transition: background 150ms ease, transform 120ms ease;
   }
 
-  .btn-burgundy {
-    background: var(--burg-600);
-    border-color: var(--burg-700);
-    color: #FFFFFF;
+  .btn-primary:hover { background: var(--blue-hover); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 980px;
+    cursor: pointer;
+    transition: background 150ms ease;
   }
 
-  .btn-burgundy:hover { background: var(--burg-700); }
+  .btn-secondary:hover { background: var(--bg); }
 
-  .btn-navy {
-    background: var(--navy-900);
-    border-color: var(--navy-950);
-    color: #FFFFFF;
-  }
-
-  .btn-navy:hover { background: var(--navy-800); }
-
-  .btn-outline {
-    background: var(--paper);
-    border-color: var(--navy-700);
-    color: var(--navy-900);
-  }
-
-  .btn-outline:hover { background: var(--navy-tint); }
-
-  .btn:disabled {
-    opacity: 0.45;
+  .btn-primary:disabled,
+  .btn-secondary:disabled {
+    opacity: 0.4;
     cursor: not-allowed;
   }
 
-  .toast {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--burg-600);
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible,
+  .seg-btn:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
   }
 
-  /* ---------- BOTTOM RAM VAULT TABLE ---------- */
-  .vault {
-    border-top: 1px solid var(--border);
-    background: var(--paper);
+  .hint-muted {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .toast {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--green-ink);
+  }
+
+  /* Collapsible RAM Mapping Table */
+  .vault-card {
+    background: var(--surface);
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.035);
+    overflow: hidden;
   }
 
   .vault-head {
-    padding: 10px 22px;
-    background: var(--navy-tint);
-    border-bottom: 1px solid var(--navy-border-soft);
+    padding: 13px 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -507,22 +459,25 @@
     user-select: none;
   }
 
-  .vault-head-title {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--navy-900);
+  .vault-head:hover { background: #FAFAFC; }
+
+  .vault-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
   }
 
-  .vault-head-sub {
-    font-size: 12px;
-    color: var(--ink-secondary);
-    font-variant-numeric: tabular-nums;
+  .vault-toggle {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--blue);
   }
 
   .vault-body {
-    max-height: 205px;
+    border-top: 1px solid var(--line);
+    padding: 4px 20px 14px;
+    max-height: 220px;
     overflow-y: auto;
-    padding: 0 22px 12px;
   }
 
   .vault-body.collapsed { display: none; }
@@ -531,182 +486,152 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 12.5px;
-    margin-top: 6px;
   }
 
   th, td {
     text-align: left;
-    padding: 6px 8px;
-    border-bottom: 1px solid #EAEFF7;
-    font-family: "Cascadia Code", Consolas, monospace;
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--line);
+    font-family: "SF Mono", "Cascadia Code", Consolas, monospace;
   }
 
   th {
-    font-family: inherit;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 11.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--ink-secondary);
+    font-weight: 600;
+    color: var(--ink-3);
   }
 
+  tr:last-child td { border-bottom: none; }
+
   .td-tok {
-    color: var(--burg-600);
-    font-weight: 700;
-    width: 165px;
+    color: var(--blue-ink);
+    font-weight: 600;
+    width: 170px;
   }
 
   .hidden { display: none; }
-
-  /* Themed scrollbars */
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-track { background: #EDF1F8; }
-  ::-webkit-scrollbar-thumb { background: #B8C4DA; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--burg-600); }
 </style>
 </head>
 <body>
-<div class="shell">
-  <!-- LEFT NAVY RAIL -->
-  <aside class="rail">
-    <div class="rail-head">
-      <div class="brand-mark" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
-          <path d="M12 3L4 6.5V12c0 4.8 3.4 8.2 8 9.5 4.6-1.3 8-4.7 8-9.5V6.5L12 3z"/>
-          <path d="M9 12l2 2 4-4"/>
-        </svg>
-      </div>
-      <div>
-        <div class="brand-title">Anonimizator PII</div>
-        <div class="brand-sub">Bramka RODO przed LLM</div>
-      </div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3L4.5 6.2V12c0 4.6 3.2 7.9 7.5 9.2 4.3-1.3 7.5-4.6 7.5-9.2V6.2L12 3z"/>
+        <path d="M9.2 12.2l1.9 1.9 3.8-4"/>
+      </svg>
+      Anonimizator PII
     </div>
 
-    <div class="rail-section">
-      <div class="rail-label">Tryb pracy</div>
-      <div class="mode-switch" role="tablist">
-        <button type="button" class="mode-btn active" id="tabMaskBtn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          Maskowanie (przed AI)
-        </button>
-        <button type="button" class="mode-btn" id="tabUnmaskBtn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10"/><path d="M7 11V7a5 5 0 0 1 9.4-2.3"/></svg>
-          Przywracanie (po AI)
-        </button>
-      </div>
+    <div class="segmented" role="tablist">
+      <button type="button" class="seg-btn active" id="tabMaskBtn">Maskowanie</button>
+      <button type="button" class="seg-btn" id="tabUnmaskBtn">Przywracanie</button>
     </div>
 
-    <div class="rail-section" id="rulesSection">
-      <div class="rail-label">Reguły wykrywania</div>
-      <div class="rule-list">
-        <label class="rule-row"><span class="rule-left"><input type="checkbox" id="optEmail" checked> E-mail</span><span class="rule-count" id="cntEMAIL">0</span></label>
-        <label class="rule-row"><span class="rule-left"><input type="checkbox" id="optPhone" checked> Telefon PL</span><span class="rule-count" id="cntTEL">0</span></label>
-        <label class="rule-row"><span class="rule-left"><input type="checkbox" id="optPesel" checked> PESEL (suma)</span><span class="rule-count" id="cntPESEL">0</span></label>
-        <label class="rule-row"><span class="rule-left"><input type="checkbox" id="optNip" checked> NIP (suma)</span><span class="rule-count" id="cntNIP">0</span></label>
-        <label class="rule-row"><span class="rule-left"><input type="checkbox" id="optIban" checked> Konto IBAN</span><span class="rule-count" id="cntIBAN">0</span></label>
-        <label class="rule-row"><span class="rule-left"><input type="checkbox" id="optCard" checked> Karta (Luhn)</span><span class="rule-count" id="cntKARTA">0</span></label>
-        <label class="rule-row"><span class="rule-left"><input type="checkbox" id="optAddress" checked> Adres i kod</span><span class="rule-count" id="cntADRES">0</span></label>
-      </div>
+    <div class="nav-status">100% offline, pamięć RAM</div>
+  </div>
+</nav>
+
+<div class="page">
+  <header class="hero">
+    <div>
+      <h1 id="heroTitle">Maskuj dane przed wysłaniem do AI.</h1>
+      <p id="heroSub">Działa wyłącznie w tej karcie przeglądarki. Waliduje sumy kontrolne PESEL, NIP i kart.</p>
     </div>
-
-    <div class="rail-section" id="customSection">
-      <div class="rail-label">Własne frazy</div>
-      <input type="text" class="rail-input" id="customTerms" placeholder="np. Jan Kowalski, Firma XYZ">
-      <div class="rail-hint">Rozdziel przecinkami. Wycinane zawsze przed automatycznymi regułami.</div>
+    <div class="hero-stats">
+      <span id="charCount">0 znaków</span>
+      <span class="pill-stat" id="maskStats">0 zamian</span>
     </div>
+  </header>
 
-    <div class="rail-footer">
-      <div class="offline-note">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9CB0D1" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
-        100% offline, mapa tylko w RAM
-      </div>
-      <button type="button" class="btn-wipe" id="btnClear">Wyczyść pamięć sesji</button>
+  <section class="controls-bar" id="controlsBar">
+    <div class="filter-row">
+      <label class="filter-chip on"><input type="checkbox" id="optEmail" checked><span>E-mail</span><span class="chip-cnt" id="cntEMAIL">0</span></label>
+      <label class="filter-chip on"><input type="checkbox" id="optPhone" checked><span>Telefon</span><span class="chip-cnt" id="cntTEL">0</span></label>
+      <label class="filter-chip on"><input type="checkbox" id="optPesel" checked><span>PESEL</span><span class="chip-cnt" id="cntPESEL">0</span></label>
+      <label class="filter-chip on"><input type="checkbox" id="optNip" checked><span>NIP</span><span class="chip-cnt" id="cntNIP">0</span></label>
+      <label class="filter-chip on"><input type="checkbox" id="optIban" checked><span>IBAN</span><span class="chip-cnt" id="cntIBAN">0</span></label>
+      <label class="filter-chip on"><input type="checkbox" id="optCard" checked><span>Karta</span><span class="chip-cnt" id="cntKARTA">0</span></label>
+      <label class="filter-chip on"><input type="checkbox" id="optAddress" checked><span>Adres i kod</span><span class="chip-cnt" id="cntADRES">0</span></label>
     </div>
-  </aside>
+    <div class="custom-row">
+      <input type="text" class="custom-input" id="customTerms" placeholder="Własne frazy do ukrycia po przecinku, np. Jan Kowalski, nazwa klienta">
+      <button type="button" class="btn-secondary" id="btnClear">Wyczyść</button>
+    </div>
+  </section>
 
-  <!-- RIGHT WORKBENCH -->
-  <section class="main">
-    <header class="topbar">
-      <div class="topbar-title" id="topbarTitle">Maskowanie danych wrażliwych przed wysłaniem do AI</div>
-      <div class="topbar-meta">
-        <span id="charCount">0 znaków</span>
-        <span class="stat-chip" id="maskStats">0 zamian</span>
+  <!-- VIEW 1: MASK -->
+  <main class="grid" id="viewMask">
+    <section class="surface-card">
+      <div class="card-head">
+        <span class="card-label">Tekst źródłowy</span>
+        <button type="button" class="text-btn" id="btnSample">Wstaw przykład</button>
       </div>
-    </header>
-
-    <!-- VIEW 1: MASK -->
-    <main class="split" id="viewMask">
-      <div class="pane">
-        <div class="pane-head">
-          <span class="pane-title">Tekst źródłowy</span>
-          <button type="button" class="link-action" id="btnSample" style="white-space:nowrap;">Wstaw przykład</button>
+      <textarea class="editor" id="inputText" placeholder="Wklej wiadomość klienta, umowę lub fragment dokumentu..."></textarea>
+      <div class="card-foot">
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btnMask">Maskuj dane</button>
+          <button type="button" class="btn-secondary" id="btnGoUnmask">Przywracanie</button>
         </div>
-        <textarea class="editor" id="inputText" placeholder="Wklej tutaj mail klienta, treść reklamacji lub fragment umowy..."></textarea>
-        <div class="pane-foot">
-          <div class="btn-row">
-            <button type="button" class="btn btn-burgundy" id="btnMask">Maskuj dane</button>
-            <button type="button" class="btn btn-outline" id="btnGoUnmask">Przejdź do przywracania</button>
-          </div>
-          <span style="font-size:11.5px;color:#64748B;">Ctrl + Enter</span>
-        </div>
-      </div>
-
-      <div class="pane pane-output">
-        <div class="pane-head">
-          <span class="pane-title">Tekst bezpieczny dla ChatGPT / Claude / Gemini</span>
-          <span class="toast" id="copyToast"></span>
-        </div>
-        <div class="preview-box" id="maskedPreview"><span class="preview-empty">Kliknij „Maskuj dane”, aby zastąpić dane wrażliwe znacznikami. Zwykłe numery seryjne bez poprawnej sumy kontrolnej zostaną nietknięte.</span></div>
-        <div class="pane-foot">
-          <div class="btn-row">
-            <button type="button" class="btn btn-navy" id="btnCopyMasked" disabled>Kopiuj tekst dla AI</button>
-          </div>
-          <span style="font-size:11.5px;color:#64748B;">Kopiowany jest czysty tekst ze znacznikami</span>
-        </div>
-      </div>
-    </main>
-
-    <!-- VIEW 2: UNMASK -->
-    <main class="split hidden" id="viewUnmask">
-      <div class="pane">
-        <div class="pane-head">
-          <span class="pane-title">Szkic odpowiedzi z AI (ze znacznikami)</span>
-        </div>
-        <textarea class="editor" id="llmReplyInput" placeholder="Wklej tutaj szkic wygenerowany przez model AI zawierający znaczniki typu [UKRYTE_1], [EMAIL_1], [NIP_1]..."></textarea>
-        <div class="pane-foot">
-          <button type="button" class="btn btn-burgundy" id="btnUnmask">Przywróć prawdziwe dane</button>
-        </div>
-      </div>
-
-      <div class="pane pane-output">
-        <div class="pane-head">
-          <span class="pane-title">Gotowa odpowiedź po lokalnym odtworzeniu</span>
-          <span class="toast" id="copyFinalToast"></span>
-        </div>
-        <div class="preview-box" id="unmaskedPreview"><span class="preview-empty">Po kliknięciu „Przywróć prawdziwe dane” odtworzone pola zostaną wyróżnione granatowym tłem do szybkiej kontroli przed wysyłką.</span></div>
-        <div class="pane-foot">
-          <button type="button" class="btn btn-navy" id="btnCopyFinal" disabled>Kopiuj gotową odpowiedź</button>
-        </div>
-      </div>
-    </main>
-
-    <!-- BOTTOM RAM VAULT -->
-    <section class="vault">
-      <div class="vault-head" id="vaultToggle">
-        <span class="vault-head-title" id="vaultTitle">Mapa zamian w pamięci RAM (0 pozycji)</span>
-        <span class="vault-head-sub" id="vaultToggleLabel">Rozwiń</span>
-      </div>
-      <div class="vault-body collapsed" id="vaultBody">
-        <table id="mapTable">
-          <thead>
-            <tr><th>Znacznik (wysyłany do AI)</th><th>Oryginalna wartość (zostaje lokalnie)</th></tr>
-          </thead>
-          <tbody>
-            <tr><td colspan="2" style="color:#64748B">Brak zamaskowanych danych w bieżącej sesji.</td></tr>
-          </tbody>
-        </table>
+        <span class="hint-muted">Ctrl + Enter</span>
       </div>
     </section>
+
+    <section class="surface-card">
+      <div class="card-head">
+        <span class="card-label">Gotowe dla ChatGPT / Claude / Gemini</span>
+        <span class="toast" id="copyToast"></span>
+      </div>
+      <div class="preview" id="maskedPreview"><span class="preview-empty">Kliknij „Maskuj dane”, aby zastąpić dane osobowe znacznikami. Zwykłe numery seryjne bez poprawnej sumy kontrolnej zostaną bez zmian.</span></div>
+      <div class="card-foot">
+        <button type="button" class="btn-primary" id="btnCopyMasked" disabled>Kopiuj wynik</button>
+        <span class="hint-muted">Kopiuje czysty tekst</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 2: UNMASK -->
+  <main class="grid hidden" id="viewUnmask">
+    <section class="surface-card">
+      <div class="card-head">
+        <span class="card-label">Szkic odpowiedzi z AI</span>
+      </div>
+      <textarea class="editor" id="llmReplyInput" placeholder="Wklej odpowiedź z AI ze znacznikami typu [UKRYTE_1], [EMAIL_1], [NIP_1]..."></textarea>
+      <div class="card-foot">
+        <button type="button" class="btn-primary" id="btnUnmask">Przywróć dane</button>
+      </div>
+    </section>
+
+    <section class="surface-card">
+      <div class="card-head">
+        <span class="card-label">Gotowa odpowiedź</span>
+        <span class="toast" id="copyFinalToast"></span>
+      </div>
+      <div class="preview" id="unmaskedPreview"><span class="preview-empty">Przywrócone dane zostaną delikatnie podświetlone na zielono do szybkiej kontroli przed wysłaniem.</span></div>
+      <div class="card-foot">
+        <button type="button" class="btn-primary" id="btnCopyFinal" disabled>Kopiuj odpowiedź</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- RAM VAULT -->
+  <section class="vault-card">
+    <div class="vault-head" id="vaultToggle">
+      <span class="vault-title" id="vaultTitle">Mapa zamian w pamięci RAM (0 pozycji)</span>
+      <span class="vault-toggle" id="vaultToggleLabel">Pokaż</span>
+    </div>
+    <div class="vault-body collapsed" id="vaultBody">
+      <table id="mapTable">
+        <thead>
+          <tr><th>Znacznik</th><th>Oryginalna wartość (tylko lokalnie)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="2" style="color:#86868B">Brak zamaskowanych danych.</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 </div>
 
@@ -714,6 +639,13 @@
   let currentTokenMap = {};
   let currentMaskedPlain = "";
   let currentUnmaskedPlain = "";
+
+  // Toggle visual state on Apple filter pills
+  document.querySelectorAll(".filter-chip input").forEach(inp => {
+    inp.addEventListener("change", () => {
+      inp.closest(".filter-chip").classList.toggle("on", inp.checked);
+    });
+  });
 
   function isValidPesel(digits) {
     if (!/^\d{11}$/.test(digits)) return false;
@@ -819,7 +751,7 @@
     return { maskedText: out, tokenMap: tokenToValue, counts: counters };
   }
 
-  function updateRailCounts(counts) {
+  function updateCounts(counts) {
     const mapIds = {
       EMAIL: counts.EMAIL || 0,
       TEL: counts.TEL || 0,
@@ -833,18 +765,17 @@
       const el = document.getElementById("cnt" + key);
       if (!el) continue;
       el.textContent = String(val);
-      el.classList.toggle("hit", val > 0);
+      el.closest(".filter-chip").classList.toggle("has-hit", val > 0);
     }
   }
 
   function renderMaskedPreview(text) {
     const box = document.getElementById("maskedPreview");
     if (!text) {
-      box.innerHTML = '<span class="preview-empty">Kliknij „Maskuj dane”, aby zastąpić dane wrażliwe znacznikami.</span>';
+      box.innerHTML = '<span class="preview-empty">Kliknij „Maskuj dane”, aby zastąpić dane osobowe znacznikami.</span>';
       return;
     }
-    const html = escapeHtml(text).replace(/\[[A-Z_]+_\d+\]/g, m => '<span class="tok-masked">' + m + '</span>');
-    box.innerHTML = html;
+    box.innerHTML = escapeHtml(text).replace(/\[[A-Z_]+_\d+\]/g, m => '<span class="tok-masked">' + m + '</span>');
   }
 
   function renderMap(map) {
@@ -852,7 +783,7 @@
     const entries = Object.entries(map);
     document.getElementById("vaultTitle").textContent = "Mapa zamian w pamięci RAM (" + entries.length + " pozycji)";
     if (!entries.length) {
-      tbody.innerHTML = '<tr><td colspan="2" style="color:#64748B">Brak zamaskowanych danych w bieżącej sesji.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="2" style="color:#86868B">Brak zamaskowanych danych.</td></tr>';
       return;
     }
     tbody.innerHTML = "";
@@ -874,20 +805,23 @@
     document.getElementById("tabMaskBtn").classList.toggle("active", isMask);
     document.getElementById("tabUnmaskBtn").classList.toggle("active", !isMask);
     document.getElementById("viewMask").classList.toggle("hidden", !isMask);
+    document.getElementById("controlsBar").classList.toggle("hidden", !isMask);
     document.getElementById("viewUnmask").classList.toggle("hidden", isMask);
-    document.getElementById("topbarTitle").textContent = isMask
-      ? "Maskowanie danych wrażliwych przed wysłaniem do AI"
-      : "Lokalne przywracanie danych w odpowiedzi z AI";
+    document.getElementById("heroTitle").textContent = isMask
+      ? "Maskuj dane przed wysłaniem do AI."
+      : "Przywróć prawdziwe dane lokalnie.";
+    document.getElementById("heroSub").textContent = isMask
+      ? "Działa wyłącznie w tej karcie przeglądarki. Waliduje sumy kontrolne PESEL, NIP i kart."
+      : "Wklej szkic odpowiedzi z AI, a narzędzie podmieni znaczniki z powrotem na dane z pamięci RAM.";
   }
 
   function setVaultOpen(open) {
     document.getElementById("vaultBody").classList.toggle("collapsed", !open);
-    document.getElementById("vaultToggleLabel").textContent = open ? "Zwiń" : "Rozwiń";
+    document.getElementById("vaultToggleLabel").textContent = open ? "Ukryj" : "Pokaż";
   }
 
   document.getElementById("vaultToggle").addEventListener("click", () => {
-    const isCollapsed = document.getElementById("vaultBody").classList.contains("collapsed");
-    setVaultOpen(isCollapsed);
+    setVaultOpen(document.getElementById("vaultBody").classList.contains("collapsed"));
   });
 
   document.getElementById("tabMaskBtn").addEventListener("click", () => switchTab("mask"));
@@ -905,7 +839,7 @@
     const total = Object.keys(currentTokenMap).length;
     document.getElementById("maskStats").textContent = total + " zamian";
     document.getElementById("btnCopyMasked").disabled = !currentMaskedPlain;
-    updateRailCounts(res.counts);
+    updateCounts(res.counts);
     renderMaskedPreview(currentMaskedPlain);
     renderMap(currentTokenMap);
   }
@@ -935,7 +869,7 @@
     if (!currentMaskedPlain) return;
     await navigator.clipboard.writeText(currentMaskedPlain);
     const t = document.getElementById("copyToast");
-    t.textContent = "Skopiowano do schowka";
+    t.textContent = "Skopiowano";
     setTimeout(() => t.textContent = "", 1800);
   });
 
@@ -943,7 +877,7 @@
     if (!currentUnmaskedPlain) return;
     await navigator.clipboard.writeText(currentUnmaskedPlain);
     const t = document.getElementById("copyFinalToast");
-    t.textContent = "Skopiowano do schowka";
+    t.textContent = "Skopiowano";
     setTimeout(() => t.textContent = "", 1800);
   });
 
@@ -956,9 +890,9 @@
     document.getElementById("maskStats").textContent = "0 zamian";
     document.getElementById("btnCopyMasked").disabled = true;
     document.getElementById("btnCopyFinal").disabled = true;
-    updateRailCounts({});
+    updateCounts({});
     renderMaskedPreview("");
-    document.getElementById("unmaskedPreview").innerHTML = '<span class="preview-empty">Po kliknięciu „Przywróć prawdziwe dane” odtworzone pola zostaną wyróżnione granatowym tłem do szybkiej kontroli przed wysyłką.</span>';
+    document.getElementById("unmaskedPreview").innerHTML = '<span class="preview-empty">Przywrócone dane zostaną delikatnie podświetlone na zielono do szybkiej kontroli przed wysłaniem.</span>';
     renderMap({});
   });
 
