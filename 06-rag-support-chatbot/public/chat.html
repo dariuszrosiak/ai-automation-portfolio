@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Technical Support | VeloCraft Bikes (RAG Demo)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      <div class="header-title">VeloCraft Bikes Support (RAG Demo)</div>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+      <div class="message bot">Czesc! Wybierz temat, w ktorym potrzebujesz pomocy:</div>
+    </div>
+
+    <div id="image-preview-container" class="hidden">
+      <img id="image-preview" src="" alt="Podglad zalacznika">
+      <button id="remove-image-btn" onclick="removeImage()">X</button>
+    </div>
+
+    <div class="menu-options" id="menu-options">
+      <button class="menu-btn" onclick="selectCategory(1)">Doradztwo techniczne</button>
+      <button class="menu-btn" onclick="selectCategory(2)">Informacje zakupowe</button>
+      <button class="menu-btn" onclick="selectCategory(3)">Gwarancja i reklamacja</button>
+      <button class="menu-btn" onclick="selectCategory(4)">Czesci zamienne</button>
+    </div>
+
+    <div class="chat-input-area hidden" id="chat-input-area">
+      <input type="file" id="file-input" class="hidden" accept="image/*">
+      <button id="attach-btn" title="Zalacz zdjecie">IMG</button>
+      <input type="text" id="chat-input" placeholder="Wpisz pytanie lub wklej zdjecie (Ctrl+V)..." autocomplete="off">
+      <button id="send-btn">Wyslij</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

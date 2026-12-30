@@ -1,0 +1,19 @@
+{
+  "name": "rag-support-chatbot-demo",
+  "version": "1.0.0",
+  "description": "Multimodal RAG customer support server (PDF/FAQ embeddings + Express + Meta Messenger webhook). Deployment-ready prototype tested locally.",
+  "main": "server.js",
+  "scripts": {
+    "ingest": "node ingest.js",
+    "start": "node server.js"
+  },
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.0",
+    "express": "^5.2.1",
+    "pdf-parse": "^1.1.1"
+  }
+}

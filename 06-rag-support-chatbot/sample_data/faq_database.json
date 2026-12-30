@@ -1,0 +1,34 @@
+[
+  {
+    "brand": "VeloCraft Bikes",
+    "category": "Axles & Compatibility",
+    "question_en": "What front thru-axle standard is used on the Gravel X1?",
+    "question_pl": "Jaki standard przedniej osi przelotowej ma Gravel X1?",
+    "answer_en": "Gravel X1 Gen 1 uses a 100x15mm front thru-axle. Gravel X1 Gen 2 and newer use a 100x12mm front thru-axle. Please confirm your model year or share a photo of the fork dropouts if unsure.",
+    "answer_pl": "Gravel X1 Gen 1 korzysta z przedniej osi 100x15mm, a Gravel X1 Gen 2 i nowsze z osi 100x12mm. Podaj rocznik modelu albo podeslij zdjecie hakow widelca, zeby potwierdzic wersje."
+  },
+  {
+    "brand": "VeloCraft Bikes",
+    "category": "Wheels & Tires",
+    "question_en": "What wheel size comes on the Gravel X1 Gen 2?",
+    "question_pl": "Jakie kola ma Gravel X1 Gen 2?",
+    "answer_en": "Size XS comes with 650B wheels (650B x 45c tires). Sizes S, M, L, and XL come with 700C wheels (700C x 40c tires).",
+    "answer_pl": "Rozmiar XS ma fabrycznie kola 650B (opony 650B x 45c). Rozmiary S, M, L i XL maja kola 700C (opony 700C x 40c)."
+  },
+  {
+    "brand": "VeloCraft Bikes",
+    "category": "Warranty & Registration",
+    "question_en": "How do I activate the extended frame warranty?",
+    "question_pl": "Jak aktywowac rozszerzona gwarancje na rame?",
+    "answer_en": "Register the frame serial number online within 30 days of purchase from an authorized dealer and complete the initial safety check within the first 50 km or 5 weeks.",
+    "answer_pl": "Zarejestruj numer seryjny ramy online w ciagu 30 dni od zakupu u autoryzowanego dealera oraz wykonaj przeglad zerowy w ciagu 5 tygodni lub 50 km."
+  },
+  {
+    "brand": "VeloCraft Bikes",
+    "category": "Spare Parts & Orders",
+    "question_en": "Can I buy a replacement derailleur hanger directly?",
+    "question_pl": "Czy moge kupic zapasowy hak przerzutki bezposrednio?",
+    "answer_en": "Complete bikes are sold through authorized dealers. Small spare parts like derailleur hangers and thru-axles can be ordered directly via our aftersales support form after confirming model year and color.",
+    "answer_pl": "Kompletne rowery sprzedajemy przez siec autoryzowanych dealerow. Drobne czesci zamienne (np. haki przerzutki, osie) mozna zamowic bezposrednio przez formularz aftersales po podaniu rocznika i koloru ramy."
+  }
+]
