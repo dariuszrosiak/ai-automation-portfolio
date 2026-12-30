@@ -16,15 +16,15 @@ Zbudowanie samodzielnego serwera wsparcia technicznego i sprzedażowego opartego
 ## Architektura RAG
 
 ```mermaid
-flowchart LR
-    A["PDF Manuals + FAQ JSON"] --> B["ingest.js (Chunking 1500/200)"]
-    B --> C["Gemini Embeddings (gemini-embedding-001)"]
+flowchart TD
+    A["PDF Manuals & FAQ JSON"] --> B["ingest.js - Chunking 1500 chars"]
+    B --> C["Gemini Embeddings - gemini-embedding-001"]
     C --> D["vector_store.json"]
-    E["User Query (Web UI / Messenger Webhook + Image)"] --> F["Query Re-contextualization (Session History)"]
+    E["User Query - Web UI or Messenger + Image"] --> F["Query Re-contextualization"]
     F --> G["Cosine Similarity Top-5 Retrieval"]
     D --> G
     G --> H["Gemini Flash + Domain Guardrails"]
-    H --> I["Response (Web UI / Meta Graph API)"]
+    H --> I["Response - Web UI or Meta Graph API"]
 ```
 
 ---
