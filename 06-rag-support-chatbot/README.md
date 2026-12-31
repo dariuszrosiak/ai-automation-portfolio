@@ -13,6 +13,14 @@ Zbudowanie samodzielnego serwera wsparcia technicznego i sprzedażowego opartego
 
 ---
 
+## Podgląd interfejsu (Demo)
+
+| Web Chat UI (`/chat.html`) | Panel diagnostyczny i symulator webhooka (`/`) |
+|---|---|
+| ![Web Chat UI - RAG Demo](docs/demo-chat.png) | ![Panel diagnostyczny i symulator webhooka](docs/demo-diagnostics.png) |
+
+---
+
 ## Architektura RAG
 
 ```mermaid
